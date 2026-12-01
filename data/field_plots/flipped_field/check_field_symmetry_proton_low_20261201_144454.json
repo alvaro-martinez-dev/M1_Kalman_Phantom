@@ -1,0 +1,75 @@
+{
+  "script": "scan_field_symmetry.py",
+  "created_utc": "2026-12-01T13:44:55+00:00",
+  "git_commit": "6855e2d",
+  "config_file": "configs/config.yaml",
+  "overrides_in_memory": {
+    "geometry.phantom.enabled": false,
+    "B0_positive_T": 1.0,
+    "B0_negative_T": -1.0
+  },
+  "beam": {
+    "name": "proton_low",
+    "config": {
+      "particle": "PROTON",
+      "x0": 0.0,
+      "sigma_x0": 1.0,
+      "theta0": 0.0,
+      "sigma_theta0": 0.001,
+      "p0": 391.5,
+      "sigma_p0": 3.0
+    },
+    "particle": "p",
+    "kinetic_energy_MeV": 78.40227535081794,
+    "n_requested": 1000,
+    "seed": 1
+  },
+  "geometry": {
+    "z_last_plane_mm": 750.0,
+    "z_end_system_mm": 800.0,
+    "magnet": {
+      "enabled": true,
+      "z_start": 400.0,
+      "z_length": 300.0,
+      "x_half_gap": 60.0,
+      "y_height": 400,
+      "B0": 1.0,
+      "model": "biot_savart",
+      "biot_savart": {
+        "n_filaments": 80
+      },
+      "interpolation": {
+        "enabled": true,
+        "dx": 1.0,
+        "dz": 0.5
+      }
+    }
+  },
+  "results": {
+    "n_valid_both": 1000,
+    "n_stopped_pos": 0,
+    "n_stopped_neg": 0,
+    "positive_B0": {
+      "mean_x_end_mm": -59.04829134092819,
+      "std_x_end_mm": 1.385481196044881,
+      "median_x_end_mm": -59.01850038707475,
+      "p5_x_end_mm": -61.28689550095317,
+      "p95_x_end_mm": -56.776388577972924
+    },
+    "negative_B0": {
+      "mean_x_end_mm": 59.04829134092819,
+      "std_x_end_mm": 1.385481196044881,
+      "median_x_end_mm": 59.01850038707474,
+      "p5_x_end_mm": 56.77638857797293,
+      "p95_x_end_mm": 61.28689550095318
+    },
+    "parity_residuals": {
+      "max_abs_x_sum_mm": 5.684341886080802e-14,
+      "rms_x_sum_mm": 9.778679025679806e-15,
+      "max_abs_tx_sum": 1.6653345369377348e-16,
+      "rms_tx_sum": 3.795517880871664e-17,
+      "max_abs_qp_diff_MeV_inv": 0.0
+    }
+  },
+  "note": "Initial beam sampled once with seed; propagated with (x0, tx0) for +B0 and mirrored (-x0, -tx0) for -B0. Phantom disabled in memory."
+}
