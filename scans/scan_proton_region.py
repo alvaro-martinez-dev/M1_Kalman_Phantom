@@ -24,7 +24,7 @@ from src.utils.config_loader import get_constant, load_config, make_geometry, ma
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--n", type=int, default=300, help="tracks per beam")
-parser.add_argument("--beams", nargs="*", default=None, help="beam names (default: all of the config)")
+parser.add_argument("--beams", nargs="*", default=["Proton"], help="beam names (default: protons in the config)")
 parser.add_argument("--seed", type=int, default=1)
 args = parser.parse_args()
 

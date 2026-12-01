@@ -1,0 +1,51 @@
+{
+  "script": "check_biot_savart.py",
+  "created_utc": "2026-12-01T13:11:20+00:00",
+  "git_commit": "6855e2d",
+  "config_file": "configs/config.yaml",
+  "magnet_config": {
+    "enabled": true,
+    "z_start": 400.0,
+    "z_length": 300.0,
+    "x_half_gap": 60.0,
+    "y_height": 400,
+    "B0": 1.0,
+    "model": "biot_savart",
+    "biot_savart": {
+      "n_filaments": 80
+    },
+    "interpolation": {
+      "enabled": true,
+      "dx": 1.0,
+      "dz": 0.5
+    }
+  },
+  "field": {
+    "model": "BiotSavartField (raw source, no interpolation)",
+    "B0_used_T": 1.0,
+    "z_start_mm": 400.0,
+    "z_length_mm": 300.0,
+    "x_half_gap_mm": 60.0,
+    "y_height_mm": 400,
+    "n_filaments": 80
+  },
+  "plot_ranges": {
+    "z_mm": [
+      200.0,
+      800.0,
+      600
+    ],
+    "x_mm": [
+      -60.0,
+      60.0,
+      201
+    ],
+    "uniformity_window_mm": 100.0
+  },
+  "results": {
+    "By_centre_T": 1.0913048008844843,
+    "max_abs_deviation_T": 0.019018515701342054,
+    "relative_deviation": 0.01742731790965078
+  },
+  "note": "Deterministic script (no random numbers, no seed)."
+}

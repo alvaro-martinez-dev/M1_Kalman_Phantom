@@ -6,7 +6,7 @@ Produces data/field_plots/biot_savart_profile.png with:
 and data/field_plots/biot_savart_profile.json with the metadata of the run
 (config, parameters, numerical results, date, git commit).
 
-.venv\Scripts\python.exe  scan\check_biot_savart.py  just for windows
+.venv\Scripts\python.exe  scans\check_biot_savart.py  just for windows
 """
 
 import json
@@ -35,23 +35,23 @@ Z_LENGTH = _m["z_length"]                        # magnet length along z        
 X_HALF_GAP = _m["x_half_gap"]                    # plates at x = +/- X_HALF_GAP [mm, x]
 Y_HEIGHT = _m["y_height"]                        # extent of the plates in y    [mm, y]
 N_FILAMENTS = _m["biot_savart"]["n_filaments"]   # wires per plate
+B0 = _m["B0"]                        # mean field at x = 0, z = centre [T]
 
 Z_END = Z_START + Z_LENGTH           # exit plane   [mm, z]
 Z_CENTRE = Z_START + Z_LENGTH / 2.0  # magnet centre [mm, z]
 
-B0_USED = 1.0   # unit mean field: the plot shows the shape of the field, in units of B0
 field = BiotSavartField(
-    B0=B0_USED, z_start=Z_START, z_length=Z_LENGTH,
+    B0=B0, z_start=Z_START, z_length=Z_LENGTH,
     x_half_gap=X_HALF_GAP, y_height=Y_HEIGHT, n_filaments=N_FILAMENTS,
 )
 
 # Profile along z
 z = np.linspace(200.0, 800.0, 600)
 by_z_x0 = field.By(0.0, z)
-by_z_x40 = field.By(40.0, z)
+by_z_x40 = field.By(X_HALF_GAP, z)
 
 # Profile along x at the magnet centre
-x = np.linspace(-50.0, 50.0, 201)
+x = np.linspace(-X_HALF_GAP, X_HALF_GAP, 201)
 by_x = field.By(x, Z_CENTRE)
 
 # Uniformity metric: max |By - By_centre| for |z - Z_CENTRE| < 100 mm, at x = 0
@@ -62,7 +62,7 @@ max_dev = np.max(np.abs(by_z_x0[mask] - by_centre))
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
 
 ax1.plot(z, by_z_x0, label="x = 0")
-ax1.plot(z, by_z_x40, label="x = 40 mm")
+ax1.plot(z, by_z_x40, label=f"x = {X_HALF_GAP} mm")
 ax1.axvline(Z_START, ls="--", c="gray", label="magnet edges")
 ax1.axvline(Z_END, ls="--", c="gray")
 ax1.axvspan(Z_CENTRE - 100, Z_CENTRE + 100, color="green", alpha=0.08,

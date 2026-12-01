@@ -58,6 +58,7 @@ field_wide = InterpolatedField.from_field(source, x_max=args.x_wide, z_min=0.0, 
 prop_ref = make_propagator(cfg, geometry, field_ref, particle)
 prop_free = make_propagator(cfg, geometry, field_wide, particle)
 prop_free.x_half_gap = np.inf                    # no cut
+print(f"scattering: max_slice = {prop_ref.max_slice}, {len(prop_ref.slices)} slices in the phantom")
 
 # ---- the beam: the project code ---------------------------------------------------------------
 df_beam = make_beam(cfg["beams"][args.beam]).generate(args.n, seed=args.seed)
