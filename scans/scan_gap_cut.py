@@ -1,4 +1,4 @@
-"""Effect of the field cut |x| > x_half_gap on the propagation (exploration).
+r"""Effect of the field cut |x| > x_half_gap on the propagation (exploration).
 
 The same tracks are propagated twice, with the same scattering kicks (a random stream per track,
 the same in the two runs):
@@ -96,6 +96,11 @@ ref, free = ref[valid], free[valid]
 after_start = z_out >= Z_START - 1e-6
 leaves = (np.abs(ref[:, after_start, 0]) > X_HALF_GAP).any(axis=1)
 
+in_magnet = (z_out >= Z_START - 1e-6) & (z_out <= Z_END + 1e-6)
+leaves_in_magnet = (np.abs(ref[:, in_magnet, 0]) > X_HALF_GAP).any(axis=1)
+print(f"leave inside the magnet: {leaves_in_magnet.sum()} ({100.0 * leaves_in_magnet.mean():.2f}%), "
+      f"only after it: {(leaves & ~leaves_in_magnet).sum()}")
+
 print(f"\n{valid.sum()}/{n} tracks reach the end; x_half_gap = {X_HALF_GAP} mm; "
       f"{leaves.sum()} leave the gap at some z >= z_start ({100.0 * leaves.mean():.2f}%)")
 if leaves.any():
@@ -104,13 +109,18 @@ if leaves.any():
           f"(the wide map ends at {args.x_wide:g} mm)")
 
 cols = [(pname, int(np.argmin(np.abs(z_out - z))), z) for pname, z in planes if z >= Z_START - 1e-6]
-for label, mask in (("never leave the gap (expected: no difference)", ~leaves),
-                    ("leave the gap", leaves)):
+groups = (("never leave the gap (expected: no difference)", ~leaves),
+          ("leave the gap inside the magnet", leaves_in_magnet),
+          ("leave the gap only after the magnet", leaves & ~leaves_in_magnet))
+for label, mask in groups:
     print(f"\n--- tracks that {label}: {mask.sum()} ---")
     if not mask.any():
         continue
-    print(f"{'plane':>20} {'z [mm]':>8} {'mean dx [um]':>13} {'max|dx| [um]':>13} {'max|dtx| [urad]':>16}")
+    print(f"{'plane':>20} {'z [mm]':>8} {'|dx| p50':>9} {'p90':>8} {'max [um]':>9} "
+          f"{'|dtx| p50':>10} {'p90':>8} {'max [urad]':>11}")
     for pname, j, z in cols:
-        dx = 1e3 * (free[mask, j, 0] - ref[mask, j, 0])
-        dtx = 1e6 * (free[mask, j, 1] - ref[mask, j, 1])
-        print(f"{pname:>20} {z:8.1f} {dx.mean():13.3f} {np.abs(dx).max():13.3f} {np.abs(dtx).max():16.3f}")
+        adx = 1e3 * np.abs(free[mask, j, 0] - ref[mask, j, 0])
+        adtx = 1e6 * np.abs(free[mask, j, 1] - ref[mask, j, 1])
+        print(f"{pname:>20} {z:8.1f} {np.percentile(adx, 50):9.3f} {np.percentile(adx, 90):8.3f} "
+              f"{adx.max():9.3f} {np.percentile(adtx, 50):10.3f} {np.percentile(adtx, 90):8.3f} "
+              f"{adtx.max():11.3f}")
