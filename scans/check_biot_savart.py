@@ -36,13 +36,14 @@ X_HALF_GAP = _m["x_half_gap"]                    # plates at x = +/- X_HALF_GAP 
 Y_HEIGHT = _m["y_height"]                        # extent of the plates in y    [mm, y]
 N_FILAMENTS = _m["biot_savart"]["n_filaments"]   # wires per plate
 B0 = _m["B0"]                        # mean field at x = 0, z = centre [T]
+Z_INT_HALFRANGE = _m["biot_savart"]["z_int_halfrange"]  # [mm] the normalisation integral covers the magnet extended by this amount on each side [mm]
 
 Z_END = Z_START + Z_LENGTH           # exit plane   [mm, z]
 Z_CENTRE = Z_START + Z_LENGTH / 2.0  # magnet centre [mm, z]
 
 field = BiotSavartField(
     B0=B0, z_start=Z_START, z_length=Z_LENGTH,
-    x_half_gap=X_HALF_GAP, y_height=Y_HEIGHT, n_filaments=N_FILAMENTS,
+    x_half_gap=X_HALF_GAP, y_height=Y_HEIGHT, n_filaments=N_FILAMENTS, z_int_halfrange=Z_INT_HALFRANGE
 )
 
 # Profile along z
@@ -73,7 +74,7 @@ ax1.set_title("By along z")
 ax1.legend()
 
 ax2.plot(x, by_x, c="C2")
-ax2.axvspan(-50, 50, color="orange", alpha=0.1, label="proton region |x| < 50 mm")
+ax2.axvspan(-60, 60, color="orange", alpha=0.1, label="proton region |x| < 60 mm")
 ax2.axhline(by_centre, ls=":", c="gray")
 ax2.set_xlabel("x [mm]")
 ax2.set_ylabel("By [T]")
@@ -136,7 +137,8 @@ from src.utils.config_loader import load_config as _load
 
 _m = _load("config")["geometry"]["magnet"]
 _n = _m["biot_savart"]["n_filaments"]
-_src = _BS(1.0, _m["z_start"], _m["z_length"], _m["x_half_gap"], _m["y_height"], _n)
+_z_int_halfrange = _m["biot_savart"]["z_int_halfrange"]
+_src = _BS(1.0, _m["z_start"], _m["z_length"], _m["x_half_gap"], _m["y_height"],  _n, _z_int_halfrange)
 _zc = _m["z_start"] + _m["z_length"] / 2.0
 _pitch = _m["y_height"] / (_n - 1)
 
