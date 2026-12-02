@@ -79,7 +79,7 @@ geometry:
     enabled: false #true             # false: no magnet and no field (straight lines in vacuum)
     z_start: 400.0           # [mm] start of the magnet
     z_length: 300.0             # [mm]
-    x_half_gap: 60.0            # [mm] plates at x = +-half_gap
+    x_half_gap: 70.0            # [mm] plates at x = +-half_gap
     y_height: 400               # [mm] thickness of the magnet plates in the y axis
     B0: 1.0                   # [T] teslas
     model: biot_savart        # biot_savart / hard_edge

@@ -1,4 +1,4 @@
-"""Visual check of the Biot-Savart field (run from repo root).
+r"""Visual check of the Biot-Savart field (run from repo root).
 
 Produces data/field_plots/biot_savart_profile.png with:
     - By(z) at x = 0 and x = 40 mm, from z = 200 to 800 mm
@@ -73,7 +73,7 @@ ax1.set_title("By along z")
 ax1.legend()
 
 ax2.plot(x, by_x, c="C2")
-ax2.axvspan(-25, 25, color="orange", alpha=0.1, label="proton region |x| < 25 mm")
+ax2.axvspan(-50, 50, color="orange", alpha=0.1, label="proton region |x| < 50 mm")
 ax2.axhline(by_centre, ls=":", c="gray")
 ax2.set_xlabel("x [mm]")
 ax2.set_ylabel("By [T]")
@@ -101,7 +101,7 @@ metadata = {
     "magnet_config": _m,                       # full magnet block, as read from the yaml
     "field": {
         "model": "BiotSavartField (raw source, no interpolation)",
-        "B0_used_T": B0_USED,
+        "B0_used_T": B0,
         "z_start_mm": Z_START,
         "z_length_mm": Z_LENGTH,
         "x_half_gap_mm": X_HALF_GAP,
@@ -129,3 +129,36 @@ print("max |By - centre|    =", max_dev, "(|z - centre| < 100 mm, x = 0)")
 print("relative deviation   =", max_dev / by_centre)
 print("saved:", png_path)
 print("saved:", json_path)
+
+# ---- largest |x| inside a tolerance, local By and integral (config geometry) -------------------
+from src.field import BiotSavartField as _BS
+from src.utils.config_loader import load_config as _load
+
+_m = _load("config")["geometry"]["magnet"]
+_n = _m["biot_savart"]["n_filaments"]
+_src = _BS(1.0, _m["z_start"], _m["z_length"], _m["x_half_gap"], _m["y_height"], _n)
+_zc = _m["z_start"] + _m["z_length"] / 2.0
+_pitch = _m["y_height"] / (_n - 1)
+
+# stop 2 pitches before the plate: closer, the filaments make the field granular
+_x = np.arange(0.0, _m["x_half_gap"] - 2.0 * _pitch + 1e-9, 0.25)
+_local = np.abs(_src.By(_x, _zc) / _src.By(0.0, _zc) - 1.0)
+
+# the ratio I(x)/I(0) is converged to 3e-5 already with +/-300 mm around the magnet
+_z = np.arange(_m["z_start"] - 600.0, _m["z_start"] + _m["z_length"] + 600.0 + 0.5, 1.0)
+_i0 = np.trapezoid(_src.By(0.0, _z), _z)
+_integral = np.array([abs(np.trapezoid(_src.By(xx, _z), _z) / _i0 - 1.0) for xx in _x])
+
+
+def _x_limit(dev, tol):
+    """Largest x such that dev < tol for every smaller x (nan if already at x = 0)."""
+    bad = np.nonzero(dev >= tol)[0]
+    if bad.size == 0:
+        return _x[-1]
+    return _x[bad[0] - 1] if bad[0] > 0 else float("nan")
+
+
+print(f"\nBy(0, z_c)/B0 = {_src.By(0.0, _zc):.4f}; x tested up to {_x[-1]:.2f} mm")
+print(f"{'tol':>6} {'|x| max, local By':>19} {'|x| max, integral':>19}")
+for _tol in (1e-3, 5e-3, 1e-2, 2e-2):
+    print(f"{100 * _tol:5.1f}% {_x_limit(_local, _tol):19.2f} {_x_limit(_integral, _tol):19.2f}")
