@@ -1,4 +1,4 @@
-"""Truncation of the interpolated Biot-Savart map, in units of B0 (B0 set to 1 T).
+r"""Truncation of the interpolated Biot-Savart map, in units of B0 (B0 set to 1 T).
 
 1. z: field at the ends of the grid and bending integral lost outside it.
 2. x: field just outside the plates, which the map (and the propagator) sets to zero.
