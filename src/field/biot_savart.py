@@ -61,7 +61,7 @@ class BiotSavartField(MagneticField):
     """
 
     def __init__(self, B0, z_start, z_length, x_half_gap, y_height, n_filaments,
-                 z_int_halfrange=2400.0, z_int_step=1.0):
+                 z_int_halfrange, z_int_step=1.0):
         self.B0 = B0
         self.z_start = z_start
         self.z_length = z_length
