@@ -37,7 +37,7 @@ from src.montecarlo.propagation import plane_list, select_tracks, selection_rng
 from src.propagator.multiprocess_propagation import propagate_tracks_parallel
 from src.utils.config_loader import (CONFIG_DIR, get_key, load_config, make_detector_planes, make_geometry,
                                      make_propagator, particle_by_name)
-from src.utils.dataset_io import DATA_DIR, REPO_ROOT, load_dataset, save_dataset
+from src.utils.dataset_io import DATA_DIR, REPO_ROOT, dataset_path, load_dataset, save_dataset
 from src.utils.hashing import beam_hash, magnet_hash, propagator_hash
 from src.utils.parallel import resolve_workers
 
@@ -111,7 +111,7 @@ def main():
         "propagator_hash": propagator_hash(cfg["propagator"]),
     }
     source = (f"{input_metadata['run']['beam']}_Beam{hashes['beam_hash']}" if hashes["beam_hash"]
-              else Path(input_path).name)
+              else dataset_path(input_path).name)     # dataset_path: also for a path written with "\"
     name = args.name or (f"{source}_Lay{layout_hash}_Magn{hashes['magnet_hash']}_Prop{hashes['propagator_hash']}"
                          f"_seed{seed}" + (f"_n{n_max}" if n_max is not None else ""))
     config_path = config_path.resolve()

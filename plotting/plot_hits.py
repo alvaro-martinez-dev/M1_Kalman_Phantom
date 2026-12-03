@@ -57,7 +57,7 @@ def new_page(title, metadata):
         commit += " + uncommitted changes"
     subtitle = (f"{metadata['particle']}  |  {metadata['n_tracks']} tracks, {metadata['n_hits']} hits  |  "
                 f"$\\sigma_x$ = {metadata['sigma_x']:g} mm  |  seed {metadata['seed']}  |  "
-                f"from {Path(metadata['input']).name}\ncreated {metadata['created']}  |  commit {commit}")
+                f"from {dataset_path(metadata['input']).name}\ncreated {metadata['created']}  |  commit {commit}")
 
     fig = Figure(figsize=PAGE_SIZE, layout="constrained")
     fig.suptitle(f"{title}\n{subtitle}", fontsize=11, color=COLOR_TEXT)

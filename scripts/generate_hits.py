@@ -25,7 +25,7 @@ from pathlib import Path
 from plotting.plot_hits import REPORT_NAME, plot_hits
 from src.montecarlo.hits import make_hits
 from src.utils.config_loader import CONFIG_DIR, get_key, load_config
-from src.utils.dataset_io import DATA_DIR, REPO_ROOT, load_dataset, load_table, save_dataset
+from src.utils.dataset_io import DATA_DIR, REPO_ROOT, dataset_path, load_dataset, load_table, save_dataset
 
 
 def main():
@@ -68,7 +68,7 @@ def main():
     hits, hit_tracks = make_hits(states, tracks, sigma_x, seed)
 
     # 3. Save
-    input_name = Path(input_path).name
+    input_name = dataset_path(input_path).name     # also for a path written with "\" (yaml from Windows)
     name = args.name or f"{input_name}_hits_sigma{float(sigma_x):g}mm_seed{seed}"
     config_path = config_path.resolve()
     if config_path.is_relative_to(REPO_ROOT):
