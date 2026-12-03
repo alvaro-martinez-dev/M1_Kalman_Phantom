@@ -41,7 +41,7 @@ def build_field(cfg: dict, geometry) -> MagneticField:
     if m["model"] == "biot_savart":
         src = BiotSavartField(m["B0"], m["z_start"], m["z_length"],
                               m["x_half_gap"], m["y_height"],
-                              m["biot_savart"]["n_filaments"], m["biot_savart"]["z_int_halfrange"])
+                              m["biot_savart"]["n_filaments"], z_int_halfrange = m["biot_savart"]["z_int_halfrange"])
         ip = m["interpolation"]
         if not ip["enabled"]:
             return src
