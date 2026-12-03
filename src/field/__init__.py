@@ -42,8 +42,8 @@ def build_field(cfg: dict, geometry) -> MagneticField:
         # datasets made before z_int_halfrange was a yaml key do not have it: they used the default
         bs = m["biot_savart"]
         src = BiotSavartField(m["B0"], m["z_start"], m["z_length"],
-                              m["x_half_gap"], m["y_height"], bs["n_filaments"],
-                              bs.get("z_int_halfrange", Z_INT_HALFRANGE_DEFAULT))
+                              m["x_half_gap"], m["y_height"],
+                              m["biot_savart"]["n_filaments"], z_int_halfrange = m["biot_savart"]["z_int_halfrange"])
         ip = m["interpolation"]
         if not ip["enabled"]:
             return src

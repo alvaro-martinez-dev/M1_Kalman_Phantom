@@ -74,7 +74,7 @@ ax1.set_title("By along z")
 ax1.legend()
 
 ax2.plot(x, by_x, c="C2")
-ax2.axvspan(-60, 60, color="orange", alpha=0.1, label="proton region |x| < 60 mm")
+ax2.axvspan(-50, 50, color="orange", alpha=0.1, label="proton region |x| < 50 mm")
 ax2.axhline(by_centre, ls=":", c="gray")
 ax2.set_xlabel("x [mm]")
 ax2.set_ylabel("By [T]")
