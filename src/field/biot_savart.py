@@ -16,6 +16,11 @@ decay slowly, so this range is part of the definition of B0.
 import numpy as np
 from .base import MagneticField
 
+# Default half range [mm] of the normalisation integral. It was fixed to this value before it became
+# the yaml key geometry.magnet.biot_savart.z_int_halfrange: the datasets made then have no such key in
+# their metadata, and build_field uses this value for them, so their field is rebuilt exactly
+Z_INT_HALFRANGE_DEFAULT = 2400.0
+
 
 def _segment_field(r, p1, p2):
     """Biot-Savart field (mu0 = I = 1) of a straight segment p1 -> p2.
@@ -61,7 +66,7 @@ class BiotSavartField(MagneticField):
     """
 
     def __init__(self, B0, z_start, z_length, x_half_gap, y_height, n_filaments,
-                 z_int_halfrange, z_int_step=1.0):
+                 z_int_halfrange=Z_INT_HALFRANGE_DEFAULT, z_int_step=1.0):
         self.B0 = B0
         self.z_start = z_start
         self.z_length = z_length

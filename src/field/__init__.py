@@ -5,7 +5,7 @@ Public API:
 """
 from .base import MagneticField
 from .hard_edge import HardEdgeField
-from .biot_savart import BiotSavartField
+from .biot_savart import BiotSavartField, Z_INT_HALFRANGE_DEFAULT
 from .interpolated import InterpolatedField
 from .no_field import NoField
 
@@ -39,9 +39,11 @@ def build_field(cfg: dict, geometry) -> MagneticField:
         return HardEdgeField(m["B0"], m["z_start"], m["z_length"], m["x_half_gap"])
 
     if m["model"] == "biot_savart":
+        # datasets made before z_int_halfrange was a yaml key do not have it: they used the default
+        bs = m["biot_savart"]
         src = BiotSavartField(m["B0"], m["z_start"], m["z_length"],
-                              m["x_half_gap"], m["y_height"],
-                              m["biot_savart"]["n_filaments"], m["biot_savart"]["z_int_halfrange"])
+                              m["x_half_gap"], m["y_height"], bs["n_filaments"],
+                              bs.get("z_int_halfrange", Z_INT_HALFRANGE_DEFAULT))
         ip = m["interpolation"]
         if not ip["enabled"]:
             return src

@@ -188,7 +188,7 @@ def new_page(title, metadata, excludes_last_of_stop=False):
                 f"{metadata['n_stopped']} failed{range_text}), {metadata['n_hits']} hits  |  "
                 f"$\\sigma_x$ = {metadata['sigma_x']:g} mm  |  smoother {'on' if metadata['smoother'] else 'off'}"
                 f"{constraints}\n"
-                f"from {Path(metadata['input']).name}\ncreated {metadata['created']}  |  commit {commit}")
+                f"from {dataset_path(metadata['input']).name}\ncreated {metadata['created']}  |  commit {commit}")
     if excludes_last_of_stop and metadata.get("n_range_end", 0) > 0:
         subtitle += f"\n{EXCLUDED_NOTE}"
     fig = Figure(figsize=PAGE_SIZE, layout="constrained")
@@ -745,7 +745,7 @@ def remove_prior(post_mean, post_sigma, prior_mean, prior_sigma):
 
 
 # WEPL of each track that crosses the phantom (page 8b, see the header), or None if the fit has no
-# smoother or no plane at the entrance or exit of the phantom, or no track crosses it
+# smoother, no plane at the entrance or exit of the phantom, no magnet, or no track crosses it
 # Returns: DataFrame, one row per track: x_out (true x at the exit) [mm], w_prior (weight of the prior in
 #          the smoother), pull_magnet (of the magnet-only q/p against the truth), and WEPL [mm]:
 #          true; full (smoother, T_in of the beam); magnet (magnet only, T_in of the beam); magnet_ideal
@@ -758,8 +758,12 @@ def wepl_per_track(df, metadata):
     k_out = plane_index_named(metadata["planes"], "D_phantom_end")
     if k_in is None or k_out is None:
         return None
+    # T_out is measured by the bending in the magnet: without it the smoother adds nothing to q/p at the
+    # phantom exit and remove_prior has nothing left (NaN)
+    if plane_index_named(metadata["planes"], "D_magnet_end") is None:
+        return None
     particle = particle_by_name(metadata["particle"])
-    columns = ["track_id", "x_true", "q_over_p_true", "q_over_p_filt", "q_over_p_filt_err", "q_over_p_smooth",
+    columns =["track_id", "x_true", "q_over_p_true", "q_over_p_filt", "q_over_p_filt_err", "q_over_p_smooth",
                "q_over_p_smooth_err"]
     out = df.loc[(df["plane_index"] == k_out) & ~df["stops"], columns]
     both = out.merge(df.loc[df["plane_index"] == k_in, ["track_id", "q_over_p_true"]], on="track_id",
@@ -774,7 +778,7 @@ def wepl_per_track(df, metadata):
     qp_f, err_f = both["q_over_p_filt"].to_numpy(), both["q_over_p_filt_err"].to_numpy()
     qp_m, err_m = remove_prior(qp_s, err_s, qp_f, err_f)
     T_full, T_magnet = kinetic_energy(qp_s, particle), kinetic_energy(qp_m, particle)
-    return pd.DataFrame({
+    w = pd.DataFrame({
         "track_id": both["track_id"].to_numpy(),
         "x_out": both["x_true"].to_numpy(),
         "true": wepl_from_energies(T_true_in, T_true_out, particle),
@@ -786,6 +790,9 @@ def wepl_per_track(df, metadata):
         "w_prior": (err_s / err_f)**2,
         "pull_magnet": (qp_m - both["q_over_p_true"].to_numpy()) / err_m,
     })
+    # tracks where remove_prior found no information beyond the prior (NaN) cannot be drawn
+    w = w[np.isfinite(w["magnet"])]
+    return None if w.empty else w
 
 
 # Page 8b: proton radiography, WEPL of each track from the fit (see the header). Top left: WEPL
@@ -799,7 +806,6 @@ def page_wepl(w, metadata):
     T_beam, sigma_T_beam = beam_energy(metadata, particle)
     _, prop_meta = load_dataset(metadata["propagation"]["input"])
     wepl_model = wepl_range_definition(make_geometry(prop_meta["geometry"]), T_beam, particle)
-    w = w[np.isfinite(w["magnet"])]
 
     def rms(column):
         return float(np.sqrt(np.mean(w[column]**2)))

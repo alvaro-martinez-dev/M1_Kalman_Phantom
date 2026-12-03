@@ -69,14 +69,14 @@ geometry:
 
   # enabled: false removes the element; its other keys are kept but not read
   phantom:
-    enabled: false #true
+    enabled: true #true
     z_start: 50.0            # [mm] entrance of the first layer
     layers:                   # in beam order; material = Material in src/constants.py
       - {material: WATER, thickness: 50.0}
       - {material: BONE, thickness: 20.0}
       - {material: WATER, thickness: 50.0}
   magnet:
-    enabled: false #true             # false: no magnet and no field (straight lines in vacuum)
+    enabled: true #false             # false: no magnet and no field (straight lines in vacuum)
     z_start: 400.0           # [mm] start of the magnet
     z_length: 300.0             # [mm]
     x_half_gap: 70.0            # [mm] plates at x = +-half_gap
