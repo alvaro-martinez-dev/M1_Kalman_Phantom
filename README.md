@@ -293,8 +293,7 @@ M1_Kalman_Phantom/
 ├── validation/              physics checks, run by hand (not part of pytest)
 │   ├── field_scans/         standalone studies of the field model (Biot-Savart, filaments,
 │   │                        interpolation, Maxwell residuals)
-│   └── notebooks/           MC validation notebooks
-├── notebooks/               exploration
+│   └── notebooks/           MC validation and exploration of the propagation / hits datasets
 ├── tests/                   pytest tests
 ├── data/                    generated datasets, one folder per run (see Dataset names)
 ├── pdf_info/                project proposal, concept figure, guides and references
