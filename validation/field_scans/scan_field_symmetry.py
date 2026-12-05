@@ -5,8 +5,8 @@ tx0 -> -tx0 when evaluating -B0) through the entire spectrometer up to z_end_sys
 (downstream of the last detector plane), with the phantom disabled in memory.
 
 Usage:
-    .venv\Scripts\python.exe scans\scan_field_symmetry.py --n 1000
-    .venv\Scripts\python.exe scans\scan_field_symmetry.py --n 5000 --beams proton proton_low
+    .venv\Scripts\python.exe validation\field_scans\scan_field_symmetry.py --n 1000
+    .venv\Scripts\python.exe validation\field_scans\scan_field_symmetry.py --n 5000 --beams proton proton_low
 """
 import argparse
 import copy
@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 import matplotlib.pyplot as plt

@@ -7,14 +7,14 @@ propagated with the real Propagator through the magnet, then
      relative to the axis I_axis = int By(0, z) dz, for several plate heights. The field is
      zero for |x| > x_half_gap, as in the propagator. Both integrals use the same z nodes.
 
-    .venv\Scripts\python.exe scans\scan_proton_region.py --n 300
-    .venv\Scripts\python.exe scans\scan_proton_region.py --n 2000 --beams proton proton_low
+    .venv\Scripts\python.exe validation\field_scans\scan_proton_region.py --n 300
+    .venv\Scripts\python.exe validation\field_scans\scan_proton_region.py --n 2000 --beams proton proton_low
 """
 import argparse
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 import numpy as np

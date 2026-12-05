@@ -7,12 +7,12 @@ finite magnet of the config, not only in the infinite-plate limit.
 Prints the jump for several delta at the config geometry and at a finer filament pitch,
 the linear extrapolation to delta -> 0, and the equivalent surface current.
 
-    .venv\Scripts\python.exe scans\scan_plate_jump.py
+    .venv\Scripts\python.exe validation\field_scans\scan_plate_jump.py
 """
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 import numpy as np

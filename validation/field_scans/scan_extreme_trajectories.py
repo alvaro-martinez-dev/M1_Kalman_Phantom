@@ -6,8 +6,8 @@ least-deflected tracks, determines the exact z coordinate where |x(z)| exceeds
 x_half_gap (if crossed), and saves both plots and JSON metadata.
 
 Usage:
-    .venv\Scripts\python.exe scans\scan_extreme_trajectories.py --n 1000
-    .venv\Scripts\python.exe scans\scan_extreme_trajectories.py --n 2000 --beams proton proton_low
+    .venv\Scripts\python.exe validation\field_scans\scan_extreme_trajectories.py --n 1000
+    .venv\Scripts\python.exe validation\field_scans\scan_extreme_trajectories.py --n 2000 --beams proton proton_low
 """
 import argparse
 import json
@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 import matplotlib.pyplot as plt

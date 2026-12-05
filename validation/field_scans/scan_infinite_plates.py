@@ -3,12 +3,12 @@
 In the raw units (mu0 = 1, unit current per filament) the surface current is
 K = 1 / pitch, so ratio = By_raw * pitch, and it must tend to 1.
 
-    .venv\Scripts\python.exe scans\scan_infinite_plates.py  just for windows
+    .venv\Scripts\python.exe validation\field_scans\scan_infinite_plates.py  just for windows
 """
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from src.utils.config_loader import load_config

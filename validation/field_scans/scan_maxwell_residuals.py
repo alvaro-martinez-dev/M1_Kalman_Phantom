@@ -3,12 +3,12 @@ r"""Measured divergence and curl of the Biot-Savart field, relative to sum |dBi/
 Same points and definition as TestBiotSavartMaxwell, for the geometry of the tests and the config,
 with three finite-difference steps (truncation error falls as h^2, round-off grows as 1/h).
 
-    .venv\Scripts\python.exe scans\scan_maxwell_residuals.py
+    .venv\Scripts\python.exe validation\field_scans\scan_maxwell_residuals.py
 """
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 import numpy as np

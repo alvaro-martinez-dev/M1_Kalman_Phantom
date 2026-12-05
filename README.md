@@ -3,7 +3,7 @@
 Numerical physics project (PHY_51171_EP).
 Authors: Alvaro Martinez, Yared Flores, Andrea Cursano
 
-![Study concept](pdf_info/concept.png)
+![Study concept](pdf_info/proposal/concept.png)
 
 
 ## Description
@@ -290,8 +290,11 @@ M1_Kalman_Phantom/
 │   └── utils/               yaml loading, dataset I/O, hashes, input validation, parallel processes
 ├── scripts/                 entry points of the pipeline (python -m scripts.<name>)
 ├── plotting/                pdf reports of each kind of dataset
-├── scans/                   standalone studies of the field model (Biot-Savart, filaments, interpolation)
-├── notebooks/               exploration and validation
+├── validation/              physics checks, run by hand (not part of pytest)
+│   ├── field_scans/         standalone studies of the field model (Biot-Savart, filaments,
+│   │                        interpolation, Maxwell residuals)
+│   └── notebooks/           MC validation notebooks
+├── notebooks/               exploration
 ├── tests/                   pytest tests
 ├── data/                    generated datasets, one folder per run (see Dataset names)
 ├── pdf_info/                project proposal, concept figure, guides and references

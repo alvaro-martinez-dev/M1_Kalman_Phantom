@@ -8,13 +8,13 @@ The difference at the detector planes is the effect of the cut. Tracks are split
 those that never leave the gap (there the two runs must agree to numerical precision: a built-in
 check) and those that do.
 
-    .venv\Scripts\python.exe scans\scan_gap_cut.py --n 300
+    .venv\Scripts\python.exe validation\field_scans\scan_gap_cut.py --n 300
 """
 import argparse
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 import numpy as np

@@ -6,13 +6,13 @@ r"""Truncation of the interpolated Biot-Savart map, in units of B0 (B0 set to 1 
 4. bending integral at x = 0, 10, 25 mm:
      full source (normalisation range)  vs  source on the grid  vs  map.
 
-    .venv\Scripts\python.exe scans\scan_map_truncation.py
+    .venv\Scripts\python.exe validation\field_scans\scan_map_truncation.py
 """
 import copy
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 import numpy as np

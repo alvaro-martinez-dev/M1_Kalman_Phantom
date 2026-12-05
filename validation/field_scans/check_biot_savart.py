@@ -6,7 +6,7 @@ Produces data/field_plots/biot_savart_profile.png with:
 and data/field_plots/biot_savart_profile.json with the metadata of the run
 (config, parameters, numerical results, date, git commit).
 
-.venv\Scripts\python.exe  scans\check_biot_savart.py  just for windows
+.venv\Scripts\python.exe  validation\field_scans\check_biot_savart.py  just for windows
 """
 
 import json
@@ -15,7 +15,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 import numpy as np
