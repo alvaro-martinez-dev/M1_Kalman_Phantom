@@ -50,7 +50,7 @@ particle = get_constant(cfg["beams"][args.beam]["particle"])
 # ---- the two propagators ----------------------------------------------------------------------
 field_ref = build_field(cfg, geometry)
 source = BiotSavartField(m["B0"], Z_START, Z_LENGTH, X_HALF_GAP, m["y_height"],
-                         m["biot_savart"]["n_filaments"])
+                         m["biot_savart"]["n_filaments"], z_int_halfrange=m["biot_savart"]["z_int_halfrange"])
 print(f"building the wide map, |x| <= {args.x_wide:g} mm (dx = {ip['dx']}, dz = {ip['dz']}) ...", flush=True)
 field_wide = InterpolatedField.from_field(source, x_max=args.x_wide, z_min=0.0, z_max=z_end_system,
                                           dx=ip["dx"], dz=ip["dz"])
@@ -96,6 +96,13 @@ valid = ~np.isnan(ref).any(axis=(1, 2)) & ~np.isnan(free).any(axis=(1, 2))
 ref, free = ref[valid], free[valid]
 after_start = z_out >= Z_START - 1e-6
 leaves = (np.abs(ref[:, after_start, 0]) > X_HALF_GAP).any(axis=1)
+
+print(f"\nz_end_system = {z_end_system:.1f} mm")
+plane_name = {int(np.argmin(np.abs(z_out - z))): pname for pname, z in planes}
+print(f"{'z [mm]':>8} {'where':>20} {'fraction |x| > x_half_gap':>26}")
+for j in np.nonzero(z_out >= Z_END - 1e-6)[0]:
+    where = plane_name.get(j, "end of system" if j == len(z_out) - 1 else "other")
+    print(f"{z_out[j]:8.1f} {where:>20} {np.mean(np.abs(ref[:, j, 0]) > X_HALF_GAP):26.4f}")
 
 in_magnet = (z_out >= Z_START - 1e-6) & (z_out <= Z_END + 1e-6)
 leaves_in_magnet = (np.abs(ref[:, in_magnet, 0]) > X_HALF_GAP).any(axis=1)

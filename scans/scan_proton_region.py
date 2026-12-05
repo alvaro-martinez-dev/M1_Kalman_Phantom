@@ -84,10 +84,12 @@ for name in (args.beams or list(cfg["beams"])):
     print(f"max|x| in the magnet [mm]: median {np.median(max_abs):.1f}, p90 {np.percentile(max_abs, 90):.1f}, "
           f"p99 {p99:.1f} (90% interval {np.percentile(boot, 5):.1f}-{np.percentile(boot, 95):.1f}), "
           f"max {max_abs.max():.1f}")
-    print(f"fraction > 25 mm: {np.mean(max_abs > 25.0):.3f}   "
-          f"fraction > x_half_gap: {np.mean(max_abs > X_HALF_GAP):.4f}   "
-          f"<x> at the exit: {x_path[:, -1].mean():+.1f} mm (std {x_path[:, -1].std():.1f})")
 
+    for limit in sorted({25.0, 50.0, X_HALF_GAP}):
+        n_out = int(np.sum(max_abs > limit))
+        print(f"max|x| > {limit:g} mm: {n_out}/{len(max_abs)} ({100.0 * n_out / len(max_abs):.2f}%)")
+    print(f"<x> at the exit: {x_path[:, -1].mean():+.1f} mm (std {x_path[:, -1].std():.1f})")
+    
     print(f"{'bending integral along the path / axis - 1 [%]':>48}  mean     std   |99th pct|")
     for label, f in fields.items():
         by = np.where(np.abs(x_path) <= X_HALF_GAP, f.By(x_path, z_magnet[None, :]), 0.0)
