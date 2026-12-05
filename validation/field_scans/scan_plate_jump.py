@@ -8,6 +8,7 @@ Prints the jump for several delta at the config geometry and at a finer filament
 the linear extrapolation to delta -> 0, and the equivalent surface current.
 
     .venv\Scripts\python.exe validation\field_scans\scan_plate_jump.py
+    works on Windows
 """
 import sys
 from pathlib import Path

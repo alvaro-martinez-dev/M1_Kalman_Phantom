@@ -5,7 +5,7 @@ Runs the same random-point comparison for the n_filaments of the config and for 
 tabulated). It also integrates the map off the grid nodes, which block 4 of the previous scan
 did not (there the map equals the source by construction, since it interpolates at the nodes).
 
-    .venv\Scripts\python.exe validation\field_scans\diagnose_map_error.py
+    .venv\Scripts\python.exe validation\field_scans\diagnose_map_error.py works on Windows
 """
 import sys
 from pathlib import Path

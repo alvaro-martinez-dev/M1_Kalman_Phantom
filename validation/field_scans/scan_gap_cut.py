@@ -9,6 +9,7 @@ those that never leave the gap (there the two runs must agree to numerical preci
 check) and those that do.
 
     .venv\Scripts\python.exe validation\field_scans\scan_gap_cut.py --n 300
+    works on windows
 """
 import argparse
 import sys

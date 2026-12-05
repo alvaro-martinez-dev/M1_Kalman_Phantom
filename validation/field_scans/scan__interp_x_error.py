@@ -5,7 +5,7 @@ It is computed for the config dx and for finer dx, and the largest |x| below whi
 stays under a few tolerances is reported. Maps are local in z (the magnet +/- 50 mm): the
 x behaviour does not depend on the rest of the z range.
 
-    .venv\Scripts\python.exe validation\field_scans\scan__interp_x_error.py
+    .venv\Scripts\python.exe validation\field_scans\scan__interp_x_error.py works on Windows
 """
 import sys
 from pathlib import Path

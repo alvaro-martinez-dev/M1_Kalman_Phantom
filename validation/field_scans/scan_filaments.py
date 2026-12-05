@@ -1,7 +1,7 @@
 """Scan of n_filaments: uniformity, interpolation error and field integral.
 
 Run from repo root:
-    .venv\Scripts\python.exe  scan\scan_filaments.py   that's for windows
+    .venv\Scripts\python.exe  validation\field_scans\scan_filaments.py   works on windows
 """
 import sys
 from pathlib import Path

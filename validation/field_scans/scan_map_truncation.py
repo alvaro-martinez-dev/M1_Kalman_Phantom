@@ -7,6 +7,7 @@ r"""Truncation of the interpolated Biot-Savart map, in units of B0 (B0 set to 1 
      full source (normalisation range)  vs  source on the grid  vs  map.
 
     .venv\Scripts\python.exe validation\field_scans\scan_map_truncation.py
+    works on Windows
 """
 import copy
 import sys

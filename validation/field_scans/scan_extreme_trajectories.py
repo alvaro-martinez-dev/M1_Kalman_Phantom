@@ -8,6 +8,7 @@ x_half_gap (if crossed), and saves both plots and JSON metadata.
 Usage:
     .venv\Scripts\python.exe validation\field_scans\scan_extreme_trajectories.py --n 1000
     .venv\Scripts\python.exe validation\field_scans\scan_extreme_trajectories.py --n 2000 --beams proton proton_low
+    both works on windows
 """
 import argparse
 import json

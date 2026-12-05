@@ -2,7 +2,7 @@
 
 The filament pitch in y is kept at about 5 mm, so n_filaments grows with y_height.
 Run from repo root:
-    .venv\Scripts\python.exe  scan\scan_biot_savart_height.py   that's for windows
+    .venv\Scripts\python.exe  validation\scan_biot_savart_height.py   works on Windows
 """
 import sys
 from pathlib import Path

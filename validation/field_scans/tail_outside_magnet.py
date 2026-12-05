@@ -1,7 +1,7 @@
 """Tail of By(0, z)/B0 outside the magnet, read from configs/config.yaml (exploration).
 
 Run from repo root:
-    .venv\Scripts\python.exe  scan\tail_outside_magnet.py   that's for windows
+    .venv\Scripts\python.exe  validation\field_scans\tail_outside_magnet.py   works on windows
 """
 import sys
 from pathlib import Path

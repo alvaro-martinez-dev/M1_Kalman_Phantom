@@ -4,6 +4,7 @@ Same points and definition as TestBiotSavartMaxwell, for the geometry of the tes
 with three finite-difference steps (truncation error falls as h^2, round-off grows as 1/h).
 
     .venv\Scripts\python.exe validation\field_scans\scan_maxwell_residuals.py
+    works on windonws
 """
 import sys
 from pathlib import Path

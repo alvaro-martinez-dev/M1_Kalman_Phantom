@@ -7,6 +7,7 @@ tx0 -> -tx0 when evaluating -B0) through the entire spectrometer up to z_end_sys
 Usage:
     .venv\Scripts\python.exe validation\field_scans\scan_field_symmetry.py --n 1000
     .venv\Scripts\python.exe validation\field_scans\scan_field_symmetry.py --n 5000 --beams proton proton_low
+    both works on windows
 """
 import argparse
 import copy

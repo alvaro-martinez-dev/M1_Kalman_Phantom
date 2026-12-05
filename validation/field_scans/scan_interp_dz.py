@@ -1,5 +1,6 @@
 """Interpolation error of the Biot-Savart map vs grid spacing dz (run from repo root).
 .venv\Scripts\python.exe  scan\scan_interp_dz.py  to call from windows
+works on windows
 """
 import sys
 from pathlib import Path

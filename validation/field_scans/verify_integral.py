@@ -1,6 +1,6 @@
 """Checks on the field integral: convergence in the integration range and
 in the z step, for several plate heights. Run from repo root:
-    .venv\Scripts\python.exe  scan\verify_integral.py   that's for windows
+    .venv\Scripts\python.exe  validation\field_scans\verify_integral.py   works on windows
 """
 import sys
 from pathlib import Path
