@@ -7,15 +7,31 @@
 #   metadata.yml: date, git commit, script and the parameters / numerical results of the run
 # Same metadata.yml convention as the datasets (src/utils/dataset_io.py).
 
+import subprocess
 from datetime import datetime
 from pathlib import Path
 
 import numpy as np
 import yaml
 
-from src.utils.dataset_io import DATA_DIR, REPO_ROOT, git_state
+from src.utils.dataset_io import DATA_DIR, REPO_ROOT
 
 VALIDATION_DIR = DATA_DIR / "validation_plots"
+
+
+# As dataset_io.git_state, but the outputs of the validations themselves (the folder of this run,
+# already created when this is called) do not count as uncommitted changes
+def git_state():
+
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT,
+                                capture_output=True, text=True, check=True).stdout.strip()
+        status = subprocess.run(["git", "status", "--porcelain", "--", ".",
+                                 f":(exclude){VALIDATION_DIR.relative_to(REPO_ROOT).as_posix()}"],
+                                cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        return commit, bool(status)
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return "unknown", None
 
 
 # topic: sub-folder of data/validation_plots (e.g. "field/field_symmetry", "rk_convergence")
