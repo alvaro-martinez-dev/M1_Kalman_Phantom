@@ -8,13 +8,12 @@ Usage:
     .venv\Scripts\python.exe validation\field_scans\scan_field_symmetry.py --n 1000
     .venv\Scripts\python.exe validation\field_scans\scan_field_symmetry.py --n 5000 --beams proton proton_low
     both works on windows
+
+Output: data/validation_plots/field/field_symmetry/<beam>_<date>/ with plot.png and metadata.yml
 """
 import argparse
 import copy
-import json
-import subprocess
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,6 +32,7 @@ from src.utils.config_loader import (
     make_geometry,
     make_propagator,
 )
+from src.utils.validation_io import run_dir, save_run
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--n", type=int, default=1000, help="tracks per beam")
@@ -41,12 +41,7 @@ parser.add_argument("--seed", type=int, default=1)
 parser.add_argument("--no-plot", action="store_true", help="skip saving diagnostic plots and metadata")
 args = parser.parse_args()
 
-# Output directory (explicit Windows path requested, with fallback to repo-relative path)
-PREFERRED_OUT_DIR = Path(
-    r"C:\Users\andre\OneDrive\Desktop\Ecole\Numerical_Physics\Final Project\M1_Kalman_Phantom\data\field_plots"
-)
-OUT_DIR = PREFERRED_OUT_DIR if PREFERRED_OUT_DIR.parent.exists() else (ROOT / "data" / "field_plots")
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+TOPIC = "field/field_symmetry"   # output folder, under data/validation_plots
 
 # Load configuration in memory and disable the entire phantom without touching configs/config.yaml
 cfg_pos = load_config("config")
@@ -64,16 +59,6 @@ z_end_system = float(geometry.z_end_system)
 
 field_pos = build_field(cfg_pos, geometry)
 field_neg = build_field(cfg_neg, geometry)
-
-try:
-    git_commit = subprocess.check_output(
-        ["git", "rev-parse", "--short", "HEAD"],
-        cwd=ROOT,
-        stderr=subprocess.DEVNULL,
-        text=True,
-    ).strip()
-except Exception:
-    git_commit = None
 
 print(f"z_last_plane = {z_last_plane} mm, z_end_system = {z_end_system} mm")
 print(f"Nominal B0 = {B0_nom:+.4f} T vs Reversed B0 = {-B0_nom:+.4f} T | Phantom disabled | n = {args.n}")
@@ -162,9 +147,6 @@ for name in (args.beams or list(cfg_pos["beams"])):
     print(f"    max |qp(+B0) - qp(-B0)| = {max_asym_qp:.3e} MeV^-1")
 
     if not args.no_plot:
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        stem = f"check_field_symmetry_{name}_{timestamp}"
-
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.5))
         bins = np.linspace(min(xp.min(), (-xn).min()), max(xp.max(), (-xn).max()), 50)
 
@@ -190,14 +172,8 @@ for name in (args.beams or list(cfg_pos["beams"])):
         ax2.set_title("Track-by-track parity residual")
 
         fig.tight_layout()
-        png_path = OUT_DIR / f"{stem}.png"
-        fig.savefig(png_path, dpi=130)
-        plt.close(fig)
 
         metadata = {
-            "script": Path(__file__).name,
-            "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "git_commit": git_commit,
             "config_file": "configs/config.yaml",
             "overrides_in_memory": {
                 "geometry.phantom.enabled": False,
@@ -248,10 +224,7 @@ for name in (args.beams or list(cfg_pos["beams"])):
                 "and mirrored (-x0, -tx0) for -B0. Phantom disabled in memory."
             ),
         }
-        json_path = OUT_DIR / f"{stem}.json"
-        with open(json_path, "w", encoding="utf-8") as f:
-            json.dump(metadata, f, indent=2, default=str)
-
-        print(f"  Saved plot:     {png_path}")
-        print(f"  Saved metadata: {json_path}")
+        out_dir = save_run(run_dir(TOPIC, name), __file__, metadata, figures={"plot": fig})
+        plt.close(fig)
+        print(f"  Saved: {out_dir}")
 

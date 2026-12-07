@@ -1,0 +1,57 @@
+script: scan_extreme_trajectories.py
+created_utc: '2026-12-01T15:02:20+00:00'
+git_commit: 6855e2d
+config_file: configs/config.yaml
+overrides_in_memory:
+  geometry.phantom.enabled: false
+  geometry.magnet.B0: 5.0
+beam:
+  name: proton
+  config:
+    particle: PROTON
+    x0: 0.0
+    sigma_x0: 1.0
+    theta0: 0.0
+    sigma_theta0: 0.001
+    p0: 700.0
+    sigma_p0: 3.0
+  particle: p
+  kinetic_energy_MeV: 232.3493328895753
+  n_requested: 1000
+  seed: 1
+geometry:
+  z_start_mm: 400.0
+  z_end_mm: 700.0
+  x_half_gap_mm: 60.0
+  z_end_system_mm: 800.0
+  dz_sampling_mm: 0.5
+results:
+  n_completed: 1000
+  n_stopped: 0
+  fraction_exceed_half_gap_in_magnet: 1.0
+  fraction_exceed_half_gap_full_system: 1.0
+  x_end_distribution_mm:
+    mean: -161.47326858912922
+    std: 0.6274814126938184
+    median: -161.46077034369338
+    min: -163.47609116943704
+    max: -159.5622027429681
+    p5: -162.4950857256355
+    p95: -160.45298396964017
+  most_deflected_track:
+    track_index: 606
+    x0_mm: -0.022671444019016034
+    tx0: -0.0024528274096392065
+    p0_MeV: 692.8879705081399
+    x_end_mm: -163.47609116943704
+    max_abs_x_mm: 163.47609116943704
+    z_cross_x_half_gap_mm: 631.4955207620235
+  least_deflected_track:
+    track_index: 975
+    x0_mm: 0.9547403510077993
+    tx0: 0.00018822000925559364
+    p0_MeV: 709.5131397770378
+    x_end_mm: -159.5622027429681
+    max_abs_x_mm: 159.5622027429681
+    z_cross_x_half_gap_mm: 638.6775931516607
+migrated_from: data/field_plots/trajectory_check/check_trajectories_proton_20261201_160219.json

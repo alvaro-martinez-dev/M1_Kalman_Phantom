@@ -1,18 +1,15 @@
 r"""Visual check of the Biot-Savart field (run from repo root).
 
-Produces data/field_plots/biot_savart_profile.png with:
-    - By(z) at x = 0 and x = 40 mm, from z = 200 to 800 mm
-    - By(x) at z = 550 mm (magnet centre), from x = -50 to 50 mm
-and data/field_plots/biot_savart_profile.json with the metadata of the run
-(config, parameters, numerical results, date, git commit).
+Produces data/validation_plots/field/biot_savart_profile/run_<date>/ with:
+    plot.png:
+      - By(z) at x = 0 and x = 40 mm, from z = 200 to 800 mm
+      - By(x) at z = 550 mm (magnet centre), from x = -50 to 50 mm
+    metadata.yml: config, parameters, numerical results, date, git commit
 
 .venv\Scripts\python.exe  validation\field_scans\check_biot_savart.py  just for windows
 """
 
-import json
-import subprocess
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,12 +18,11 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 import matplotlib.pyplot as plt
 from src.utils.config_loader import load_config
+from src.utils.validation_io import run_dir, save_run
 from src.field import BiotSavartField
 
 # Output
-OUT_DIR = ROOT / "data" / "field_plots"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
-STEM = "biot_savart_profile_" + datetime.now().strftime("%Y%m%d_%H%M%S")
+OUT_DIR = run_dir("field/biot_savart_profile", "run")
 
 # Geometry, read from configs/config.yaml
 _m = load_config("config")["geometry"]["magnet"]
@@ -82,22 +78,8 @@ ax2.set_title(f"By along x at z = {Z_CENTRE:.0f} mm")
 ax2.legend()
 
 fig.tight_layout()
-png_path = OUT_DIR / f"{STEM}.png"
-fig.savefig(png_path, dpi=120)
-plt.close(fig)
-
-# Metadata
-try:
-    commit = subprocess.check_output(
-        ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
-        stderr=subprocess.DEVNULL, text=True).strip()
-except Exception:
-    commit = None
 
 metadata = {
-    "script": Path(__file__).name,
-    "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-    "git_commit": commit,
     "config_file": "configs/config.yaml",
     "magnet_config": _m,                       # full magnet block, as read from the yaml
     "field": {
@@ -121,15 +103,13 @@ metadata = {
     },
     "note": "Deterministic script (no random numbers, no seed).",
 }
-json_path = OUT_DIR / f"{STEM}.json"
-with open(json_path, "w") as f:
-    json.dump(metadata, f, indent=2, default=str)
+save_run(OUT_DIR, __file__, metadata, figures={"plot": fig}, dpi=120)
+plt.close(fig)
 
 print("By centre            =", by_centre)
 print("max |By - centre|    =", max_dev, "(|z - centre| < 100 mm, x = 0)")
 print("relative deviation   =", max_dev / by_centre)
-print("saved:", png_path)
-print("saved:", json_path)
+print("saved:", OUT_DIR)
 
 # ---- largest |x| inside a tolerance, local By and integral (config geometry) -------------------
 from src.field import BiotSavartField as _BS

@@ -1,0 +1,43 @@
+script: check_biot_savart.py
+created_utc: '2026-12-03T22:08:27+00:00'
+git_commit: d0de2aa
+config_file: configs/config.yaml
+magnet_config:
+  enabled: false
+  z_start: 400.0
+  z_length: 300.0
+  x_half_gap: 60.0
+  y_height: 400
+  B0: 1.0
+  model: biot_savart
+  biot_savart:
+    z_int_halfrange: 500.0
+    n_filaments: 80
+  interpolation:
+    enabled: true
+    dx: 1.0
+    dz: 0.5
+field:
+  model: BiotSavartField (raw source, no interpolation)
+  B0_used_T: 1.0
+  z_start_mm: 400.0
+  z_length_mm: 300.0
+  x_half_gap_mm: 60.0
+  y_height_mm: 400
+  n_filaments: 80
+plot_ranges:
+  z_mm:
+  - 200.0
+  - 800.0
+  - 600
+  x_mm:
+  - -60.0
+  - 60.0
+  - 201
+  uniformity_window_mm: 100.0
+results:
+  By_centre_T: 1.0802959730331283
+  max_abs_deviation_T: 0.018826661358563923
+  relative_deviation: 0.017427317909650845
+note: Deterministic script (no random numbers, no seed).
+migrated_from: data/field_plots/biot_savart_profile_20261203_230822.json
