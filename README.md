@@ -45,13 +45,46 @@ environment directly makes matplotlib fail to load its DLLs, and Python exits si
 
 ## Usage
 
-All the parameters are in `configs/config.yaml` (`configs/config_example.yaml` is a reference
-copy). Run every command from the root of the repository (`python -m` needs it to find `src/`,
+Run every command from the root of the repository (`python -m` needs it to find `src/`,
 `scripts/` and `plotting/`).
+
+### `configs/config.yaml`: the key piece of the pipeline
+
+**Every run is defined by `configs/config.yaml`.** The scripts take no physics from the command
+line or the code: the beam, the geometry, the field, the propagator, the detector resolution and
+the fit all come from this file. To change the study, edit the yaml, not the code.
+
+| Block | Read by | What it sets |
+|---|---|---|
+| `run` | all the steps | `beam`, `n_events`, `seed`, `plot` |
+| `beams` | (1) | kinematics of each particle (x0, θ0, p0 and their sigmas) |
+| `geometry` | (2), (3) | phantom layers and materials, magnet and field model, detector planes |
+| `propagator` | (3) | `input`, RK `step` / `adaptive` / `tolerances`, `scattering`, `n_max`, `seed`, `n_workers`, `bragg` |
+| `hits` | (4) | `input`, `sigma_x`, `seed` |
+| `kalman` | (5) | `input`, `smoother`, `central_differences`, finite-difference steps, `range_constraints`, `n_workers` |
+
+The yaml also ties the pipeline together:
+
+- **It chains the steps**: the `input` key of each block names the dataset of the previous step
+  (`--input` overrides it for one run).
+- **It names the outputs**: the parameters that change the result are hashed into the name of
+  each dataset (see [Dataset names](#dataset-names)), so the same yaml gives the same folder on
+  any computer and any change gives a new one, never overwriting an old result.
+- **It is stored with the outputs**: each `metadata.yml` keeps the blocks that were used. The fit
+  rebuilds the geometry, the field and the propagator from the metadata of its propagation, not
+  from the current yaml, so editing the yaml never breaks an existing dataset.
+- **The validations read it too** (see [Validation](#validation)): they check the geometry, field
+  and integrator settings that the pipeline actually uses.
+
+`configs/config_example.yaml` is a reference copy, not read by any script. Every script accepts
+`--config <name or path>` to run with another yaml (e.g. a copy with another magnet) without
+touching the main one.
+
+### Pipeline
 
 The pipeline has five steps. Each one reads the dataset of the previous one (the `input` key of
 its block in the yaml, or `--input`) and writes a folder in `data/` with its tables (`.parquet`),
-a `metadata.yml` (date, git commit and the parameters used) and, if `run.plot` is `true`, a pdf
+a `metadata.yml` (date, git commit and the yaml blocks used) and, if `run.plot` is `true`, a pdf
 report:
 
 | Step | Command | Output in `data/` |
@@ -264,6 +297,46 @@ fit/         proton_Beamca5fcd_Lay255033_Magn5a08f2_Propb14662_seed45_n1000_hits
 What does not change the result (`n_workers`, `plot`, `bragg`) is in no hash. Nor is the code: it
 is the `git_commit` of each `metadata.yml`.
 
+### Validation
+
+Numerical checks of the pipeline, run by hand (they are not part of pytest). They read
+`configs/config.yaml` and check the settings the pipeline uses (geometry, field map, RK step,
+finite-difference steps), with a proton that crosses the whole system and a low-energy one that
+stops in the phantom (`beams.proton` and `beams.proton_low`). The phantom and the magnet must be
+enabled.
+
+```bash
+python validation\rk_convergence\rk_convergence.py          # ~1 min
+python validation\finite_differences\fd_jacobian.py         # ~30 s
+python validation\field_scans\scan_field_symmetry.py
+python validation\field_scans\scan_extreme_trajectories.py
+python validation\field_scans\check_biot_savart.py
+```
+
+- `rk_convergence`: error of the integrators against a fine reference, in the magnet (RKN4) and
+  in the phantom (RK4), for both protons. (a) The order of each method on a smooth piece, against
+  Dormand-Prince 5 with a fixed step. (b) The error of the whole track against the mean step, with
+  the step of the yaml marked and compared with the detector resolution `hits.sigma_x`. (c) The
+  adaptive RK5(4) / RKN4: error against tolerance.
+- `fd_jacobian`: the finite-difference Jacobian of the Kalman transport against the step δ, forward
+  and central (truncation slope +1 / +2, rounding slope −1), with the steps of the `kalman` block
+  marked, and the relative error of each element of F.
+- `field_scans/`: the field model (Biot-Savart profile, x → −x symmetry, extreme trajectories in
+  the gap). The other scripts of the folder are exploratory studies that only print or show.
+
+Each run writes a new folder (never overwritten) with its figures and a `metadata.yml` (date, git
+commit, script, parameters and numerical results), as the datasets (`src/utils/validation_io.py`):
+
+```
+data/validation_plots/
+├── rk_convergence/       run_<YYYYmmdd_HHMMSS>/   magnet.png, phantom.png, phantom_low.png
+├── finite_differences/   run_<YYYYmmdd_HHMMSS>/   magnet.png, phantom.png, phantom_low.png
+└── field/
+    ├── biot_savart_profile/   run_<date>/          plot.png
+    ├── field_symmetry/        <beam>_<date>/       plot.png
+    └── trajectory_check/      <beam>_<date>/       plot.png
+```
+
 ### Tests
 
 ```bash
@@ -276,7 +349,8 @@ python -m pytest -q tests/test_geometry.py
 
 ```
 M1_Kalman_Phantom/
-├── configs/                 config.yaml (all the parameters) and config_example.yaml
+├── configs/                 config.yaml: every parameter of the pipeline (see Usage);
+│                            config_example.yaml: reference copy, not read
 ├── src/                     main code (importable as src.*)
 │   ├── constants.py         particles, materials, physical constants
 │   ├── geometry/            layout along z: phantom layers, magnet, detector planes
@@ -287,15 +361,19 @@ M1_Kalman_Phantom/
 │   ├── montecarlo/          initial beam, track table, MC propagation, hits
 │   │                        (two_body_decay.py is not used: decays are out of the scope)
 │   ├── kalman/              transport (F, Q), range constraints, filter, smoother, fit of many tracks
-│   └── utils/               yaml loading, dataset I/O, hashes, input validation, parallel processes
+│   └── utils/               yaml loading, dataset and validation-run I/O, hashes, input validation,
+│                            parallel processes
 ├── scripts/                 entry points of the pipeline (python -m scripts.<name>)
 ├── plotting/                pdf reports of each kind of dataset
-├── validation/              physics checks, run by hand (not part of pytest)
-│   ├── field_scans/         standalone studies of the field model (Biot-Savart, filaments,
-│   │                        interpolation, Maxwell residuals)
+├── validation/              numerical checks, run by hand (not part of pytest, see Validation)
+│   ├── rk_convergence/      convergence of the RK / RKN integrators (fixed and adaptive)
+│   ├── finite_differences/  finite-difference Jacobian of the Kalman transport
+│   ├── field_scans/         studies of the field model (Biot-Savart, filaments, interpolation,
+│   │                        symmetry, Maxwell residuals)
 │   └── notebooks/           MC validation and exploration of the propagation / hits datasets
 ├── tests/                   pytest tests
 ├── data/                    generated datasets, one folder per run (see Dataset names)
+│   └── validation_plots/    outputs of validation/, one folder per run (png + metadata.yml)
 ├── pdf_info/                project proposal, concept figure, guides and references
 ├── environment.yml          conda / mamba environment
 └── requirements.txt         pip dependencies
