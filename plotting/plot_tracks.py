@@ -44,7 +44,7 @@ from matplotlib.lines import Line2D
 
 from plotting.plot_init_beam import COLOR_DATA, COLOR_MUTED, is_constant, n_bins, style_axes
 from plotting.plot_layout import COLORS_MATERIAL, COLOR_TEXT, LEGEND_COLUMNS, MARGIN_RATIOS, PAGE_SIZE, draw_layout
-from src.field import build_field
+from src.field import build_field, with_dataset_defaults
 from src.geometry.geometry import TOL
 from src.geometry.layout import layout_table
 from src.montecarlo.propagation import start_state, track_rng
@@ -86,7 +86,7 @@ STATE_ROWS = [1, 2.5, 1]    # height ratios margin / histograms / margin of thos
 # Returns: (Propagator, layout table) of the system it was generated with
 def rebuild_system(prop_metadata):
 
-    cfg = {"geometry": prop_metadata["geometry"], "propagator": prop_metadata["propagator"]}
+    cfg = with_dataset_defaults({"geometry": prop_metadata["geometry"], "propagator": prop_metadata["propagator"]})
     geometry = make_geometry(cfg["geometry"])
     detectors = make_detector_planes(geometry, cfg["geometry"]["detector_planes"])
     propagator = make_propagator(cfg, geometry, build_field(cfg, geometry), particle_by_name(prop_metadata["particle"]))

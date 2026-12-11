@@ -2,12 +2,30 @@
 
 Public API:
     build_field(cfg, geometry) -> MagneticField
+    with_dataset_defaults(cfg) -> cfg with the keys that old dataset metadata lacks
 """
+import copy
+
 from .base import MagneticField
 from .hard_edge import HardEdgeField
 from .biot_savart import BiotSavartField, Z_INT_HALFRANGE_DEFAULT
 from .interpolated import InterpolatedField
 from .no_field import NoField
+
+
+def with_dataset_defaults(cfg: dict) -> dict:
+    """Copy of a config rebuilt from the metadata of a dataset, with the field keys that datasets made
+    before they existed lack, set to the values those datasets were made with:
+        geometry.magnet.biot_savart.z_int_halfrange = Z_INT_HALFRANGE_DEFAULT
+
+    Only for metadata: a yaml config must give every key (build_field raises if one is missing), so
+    that a typo is not silently replaced by a default.
+    """
+    cfg = copy.deepcopy(cfg)
+    bs = (cfg.get("geometry") or {}).get("magnet", {}).get("biot_savart")
+    if isinstance(bs, dict):
+        bs.setdefault("z_int_halfrange", Z_INT_HALFRANGE_DEFAULT)
+    return cfg
 
 
 def build_field(cfg: dict, geometry) -> MagneticField:
@@ -39,11 +57,14 @@ def build_field(cfg: dict, geometry) -> MagneticField:
         return HardEdgeField(m["B0"], m["z_start"], m["z_length"], m["x_half_gap"])
 
     if m["model"] == "biot_savart":
-        # datasets made before z_int_halfrange was a yaml key do not have it: they used the default
         bs = m["biot_savart"]
+        if "z_int_halfrange" not in bs:
+            # datasets made before it was a yaml key lack it: rebuild them through with_dataset_defaults
+            raise KeyError("geometry.magnet.biot_savart.z_int_halfrange is missing from the config (for the "
+                           "metadata of an old dataset, pass the config through with_dataset_defaults)")
         src = BiotSavartField(m["B0"], m["z_start"], m["z_length"],
                               m["x_half_gap"], m["y_height"],
-                              m["biot_savart"]["n_filaments"], z_int_halfrange = m["biot_savart"]["z_int_halfrange"])
+                              bs["n_filaments"], z_int_halfrange=bs["z_int_halfrange"])
         ip = m["interpolation"]
         if not ip["enabled"]:
             return src
@@ -55,4 +76,4 @@ def build_field(cfg: dict, geometry) -> MagneticField:
 
 
 __all__ = ["MagneticField", "HardEdgeField", "BiotSavartField",
-           "InterpolatedField", "NoField", "build_field"]
+           "InterpolatedField", "NoField", "build_field", "with_dataset_defaults"]

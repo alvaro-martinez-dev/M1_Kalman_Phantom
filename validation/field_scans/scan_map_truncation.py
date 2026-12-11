@@ -36,9 +36,9 @@ Z_END = Z_START + Z_LENGTH
 Z_CENTRE = Z_START + Z_LENGTH / 2.0
 Z_GRID_MIN, Z_GRID_MAX = 0.0, float(geometry.z_end_system)
 X_GRID = X_HALF_GAP + 2 * DX
-NORM_HALF_RANGE = 2400.0        # default z_int_halfrange of BiotSavartField
+NORM_HALF_RANGE = m["biot_savart"]["z_int_halfrange"]   # the same normalisation as the map of build_field
 
-src = BiotSavartField(1.0, Z_START, Z_LENGTH, X_HALF_GAP, Y_HEIGHT, N_FIL)
+src = BiotSavartField(1.0, Z_START, Z_LENGTH, X_HALF_GAP, Y_HEIGHT, N_FIL, z_int_halfrange=NORM_HALF_RANGE)
 fmap = build_field(cfg, geometry)
 assert isinstance(fmap, InterpolatedField)
 

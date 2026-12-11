@@ -88,6 +88,7 @@ geometry:
     B0: 1.0                   # [T] teslas
     model: biot_savart        # biot_savart / hard_edge
     biot_savart:
+      z_int_halfrange: 500.0  # [mm] the normalisation integral covers the magnet extended by this amount on each side
       n_filaments: 80         # has to be even
     interpolation:            # tabulate the field once, on a grid covering the whole system in z
       enabled: true           # and the magnet gap in x (outside the gap the field is zero)

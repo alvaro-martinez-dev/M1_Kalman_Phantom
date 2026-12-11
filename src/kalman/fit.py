@@ -49,7 +49,7 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
-from src.field import build_field
+from src.field import build_field, with_dataset_defaults
 from src.kalman.filter import run_filter
 from src.kalman.smoother import run_smoother
 from src.kalman.transport import FD_STEPS, Transport, TrackStopped
@@ -101,7 +101,7 @@ def load_model(hits_path, fd_steps=FD_STEPS, central=False):
         raise ValueError(f"{beam_path} is not an initial beam dataset (no 'beam' block in its metadata): "
                          "the prior of the fit is the beam")
 
-    cfg = {"geometry": prop_meta["geometry"], "propagator": prop_meta["propagator"]}
+    cfg = with_dataset_defaults({"geometry": prop_meta["geometry"], "propagator": prop_meta["propagator"]})
     particle = particle_by_name(prop_meta["particle"])
     geometry = make_geometry(cfg["geometry"])
     field = build_field(cfg, geometry)

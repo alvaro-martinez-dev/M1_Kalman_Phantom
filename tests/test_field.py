@@ -4,6 +4,8 @@
 
 Units: positions in mm, field in tesla.
 """
+import copy
+
 import numpy as np
 import pytest
 from scipy.integrate import quad
@@ -283,6 +285,45 @@ class TestBuildFieldFromConfig:
         m = cfg["geometry"]["magnet"]
         z_centre = m["z_start"] + m["z_length"] / 2.0
         assert np.isfinite(field.By(0.0, z_centre))
+
+
+class TestZIntHalfrangeOfOldDatasets:
+    """biot_savart.z_int_halfrange: required in a yaml config, defaulted only for the metadata of old
+    datasets (made before it was a key, with Z_INT_HALFRANGE_DEFAULT), so they are rebuilt exactly."""
+
+    @staticmethod
+    def _cfg(z_int_halfrange=None):
+        # Biot-Savart without interpolation and few filaments: build_field returns the cheap source
+        from src.utils.config_loader import load_config, make_geometry
+        cfg = copy.deepcopy(load_config("config"))
+        m = cfg["geometry"]["magnet"]
+        m.update(enabled=True, model="biot_savart")
+        m["interpolation"]["enabled"] = False
+        m["biot_savart"]["n_filaments"] = 4
+        m["biot_savart"].pop("z_int_halfrange", None)
+        if z_int_halfrange is not None:
+            m["biot_savart"]["z_int_halfrange"] = z_int_halfrange
+        return cfg, make_geometry(cfg["geometry"])
+
+    def test_missing_key_in_config_raises(self):
+        from src.field import build_field
+        cfg, geometry = self._cfg()
+        with pytest.raises(KeyError, match="z_int_halfrange"):
+            build_field(cfg, geometry)
+
+    def test_old_metadata_gets_the_old_default(self):
+        from src.field import build_field, with_dataset_defaults
+        from src.field.biot_savart import Z_INT_HALFRANGE_DEFAULT
+        cfg, geometry = self._cfg()
+        field = build_field(with_dataset_defaults(cfg), geometry)
+        assert isinstance(field, BiotSavartField)
+        assert field.z_int_halfrange == Z_INT_HALFRANGE_DEFAULT == 2400.0
+        assert "z_int_halfrange" not in cfg["geometry"]["magnet"]["biot_savart"]   # input not modified
+
+    def test_value_present_is_kept(self):
+        from src.field import build_field, with_dataset_defaults
+        cfg, geometry = self._cfg(z_int_halfrange=500.0)
+        assert build_field(with_dataset_defaults(cfg), geometry).z_int_halfrange == 500.0
 # ------------------------------------------- Biot-Savart: full 3D vector field
 def _jacobian(f, p, h=0.05):
     """Central finite-difference Jacobian J[i, j] = dB_i / dx_j at p = (x, y, z) [mm]."""
